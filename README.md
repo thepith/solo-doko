@@ -20,6 +20,8 @@ Du kannst auch einfach im Browser spielen. Entscheide dich am besten für einen 
 - **Vorbehalt:** Tippe auf „Gesund“, „Solo“ oder, wenn du beide Kreuz Damen hast, „Hochzeit“.
 - **Karte spielen:** Tippe sie an. Spielbare Karten sind gelb umrandet, die anderen abgedunkelt.
 - **Ansagen:** Der mittlere Knopf unten zeigt, was du als Nächstes ansagen darfst, zum Beispiel „Re“ oder „Keine 90“. Tippe darauf und wähle die Stufe. Solange das Fenster offen ist, wartet das Spiel. Du darfst auch ansagen, wenn du nicht dran bist.
+- **Ansagen der Mitspieler:** Sagt jemand etwas an, erscheint es kurz groß über dem Tisch. Auch Solo und Hochzeit werden so gezeigt.
+- **Ansagen-Log:** Die Zeile unter dem Tisch zeigt, was gerade gilt. Tippe darauf, um alle Ansagen des laufenden Spiels zu sehen, mit Name und Stich.
 - **Parteien:** „Re“ oder „Kontra“ steht bei einem Mitspieler, sobald du es am Tisch wissen kannst.
 - **Letzter Stich:** Du kannst ihn ansehen, solange du im laufenden Stich noch keine Karte gespielt hast.
 - **Tipp:** Schlägt dir einen Zug vor, auch beim Vorbehalt und bei Ansagen. Der Tipp kennt nur, was du auch weißt, und kann falsch liegen.

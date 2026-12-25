@@ -16,9 +16,9 @@ html, body { margin: 0; height: 100%; }
 body { background: var(--deep); color: var(--cream); font: 17px/1.35 system-ui, sans-serif; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-#app { --h: max(44px, (100vh - 312px) / 4.9); --w: min(17.6vw, 92px, var(--h)); max-width: 560px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;
+#app { --h: max(44px, (100vh - 354px) / 4.9); --w: min(17.6vw, 92px, var(--h)); max-width: 560px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;
   padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
-@supports (height: 100dvh) { #app { --h: max(44px, (100dvh - 312px) / 4.9); } }
+@supports (height: 100dvh) { #app { --h: max(44px, (100dvh - 354px) / 4.9); } }
 .bar { display: flex; gap: 8px; }
 .b { min-height: 48px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-weight: 600; text-decoration: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
 .b.main { background: var(--gold); border-color: var(--gold); color: var(--ink); }
@@ -34,7 +34,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .foe small { display: block; color: var(--soft); font-size: 14px; white-space: nowrap; overflow: hidden; }
 .pill { display: inline-block; font-size: 14px; font-weight: 700; line-height: 1; padding: 3px 7px; border-radius: 6px; background: var(--cream); color: var(--ink); }
 .pill.re { background: var(--gold); }
-.table { flex: 1; min-height: calc(var(--w) * 1.95 + 20px); background: var(--felt); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: center; }
+.table { position: relative; flex: 1; min-height: calc(var(--w) * 1.95 + 20px); background: var(--felt); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: center; }
+.shout { position: absolute; inset: 0; z-index: 1; border-radius: 14px; background: var(--gold); color: var(--ink); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8px; font-size: 20px; font-weight: 600; line-height: 1.2; animation: pop .25s; }
+.shout b { font-size: 36px; line-height: 1.15; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .shout { animation: none; } }
+.log { width: 100%; min-height: 40px; padding: 4px 10px; color: var(--soft); font-size: 16px; }
+.log.some { border-color: var(--gold); color: var(--gold); font-size: 18px; }
 .trick { position: relative; width: calc(var(--w) * 4.24); max-width: 100%; height: calc(var(--w) * 1.95); margin: 0 auto; }
 .trick .card { position: absolute; }
 .trick .p1 { left: 0; top: calc(var(--w) * .26); } .trick .p2 { left: calc(var(--w) * 1.08); top: 0; } .trick .p0 { left: calc(var(--w) * 2.16); bottom: 0; } .trick .p3 { right: 0; top: calc(var(--w) * .26); }
@@ -71,12 +76,12 @@ dialog .cards { display: flex; justify-content: space-between; gap: 6px; margin:
 dialog .card { box-shadow: 0 0 0 1px #b9b29d; } dialog .win { box-shadow: 0 0 0 4px #c98a12; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
 td, th { padding: 5px 3px; text-align: right; border-bottom: 1px solid #ddd5bf; }
-.list td:nth-child(-n+2), .list th:nth-child(-n+2) { text-align: left; } .list { font-size: 16px; }
+.says td { text-align: left; } .says td:last-child { font-weight: 700; } .list td:nth-child(-n+2), .list th:nth-child(-n+2) { text-align: left; } .list { font-size: 16px; }
 .sum td, .sum th { font-weight: 800; border-bottom: 2px solid var(--ink); }
 .calc td:first-child { text-align: left; } .calc td:last-child { font-weight: 700; white-space: nowrap; } .minus { color: var(--red); }
 .four td, .four th { text-align: center; } .four td { font-size: 21px; font-weight: 800; }
 @media (max-width: 345px) { .b { padding: 6px 4px; font-size: 16px; } .chips .b { font-size: 14.5px; } .chips .b svg { width: 14px; height: 14px; margin-right: 2px; } .foe { padding: 5px 6px; } .foe b { font-size: 16px; } .foe small { font-size: 13px; } .pill { font-size: 12px; padding: 3px 4px; } .list { font-size: 14.5px; } }
-@media (max-height: 620px) { #app { gap: 5px; --h: max(44px, (100vh - 276px) / 4.9); padding-top: calc(5px + env(safe-area-inset-top)); padding-bottom: calc(5px + env(safe-area-inset-bottom)); } .b { min-height: 44px; } .panel { gap: 7px; } .status { min-height: 42px; } .status span { font-size: 14px; } .table { padding: 7px; } .foe { padding-top: 3px; padding-bottom: 3px; } }
+@media (max-height: 620px) { #app { gap: 5px; --h: max(44px, (100vh - 318px) / 4.9); padding-top: calc(5px + env(safe-area-inset-top)); padding-bottom: calc(5px + env(safe-area-inset-bottom)); } .b { min-height: 44px; } .log { min-height: 36px; } .panel { gap: 7px; } .status { min-height: 42px; } .status span { font-size: 14px; } .table { padding: 7px; } .foe { padding-top: 3px; padding-bottom: 3px; } }
 </style>
 </head>
 <body>
@@ -160,7 +165,7 @@ const Doko = (() => {
       const p = a.p, l = p >= 0 && p < 4 ? canCall(S, p) : -1; if (l < 0 || l !== a.lv) bad("Ansage nicht erlaubt");
       const side = S.re >> p & 1, c = S.calls[side];
       if (l === 0) { c.on = true; c.late = S.hands[p].length < need(S, 0); } else c.lv = l;
-      S.says.push({ p, side, lv: l });
+      S.says.push({ p, side, lv: l, tr: S.tricks.length + 1 });
     } else if (a.k === "card") {
       const p = turn(S); if (S.phase !== "play" || p < 0) bad("nicht dran");
       if (!playable(S, p).includes(a.c)) bad("Karte nicht erlaubt");
@@ -534,6 +539,7 @@ const Doko = (() => {
 
   /* ---------- Ablauf ---------- */
   let S = null, run = 0, ui = {};
+  const SHOUT = 2400; // so lange bleibt eine Ansage groß stehen
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function shuffled(nine) {
     const d = K.deck(nine), b = new Uint32Array(1);
@@ -545,8 +551,9 @@ const Doko = (() => {
   function commit(a) {
     const was = S.phase, open = S.type && S.type.k === "hz" && S.clar < 0, pig = S.pigOut;
     K.act(S, a); clearUi();
+    if (a.k === "say" && a.p) ui.shout = [NAMES[a.p] + " sagt", cap(sayText(S.re >> a.p & 1, a.lv))];
     if (a.k === "say") ui.msg = NAMES[a.p] + (a.p ? " sagt: " : " sagst: ") + sayText(S.re >> a.p & 1, a.lv);
-    if (was === "ask" && S.phase === "play") ui.msg = opening();
+    if (was === "ask" && S.phase === "play") { ui.msg = opening(); if (S.type.p) ui.shout = [NAMES[S.type.p] + (S.type.k === "solo" ? " spielt" : " hat"), S.type.k === "solo" ? K.SOLOS[S.type.t] : "Hochzeit"]; }
     if (open && S.clar >= 0) { const m = ALL.find(p => p !== S.type.p && S.re >> p & 1); ui.msg = m === undefined ? `Drei Stiche ohne Partner: ${NAMES[S.type.p]} ${S.type.p ? "spielt" : "spielst"} allein` : `Klärungsstich: ${und([NAMES[S.type.p], NAMES[m]].sort(x => x === "Du" ? -1 : 0))} spielen zusammen`; }
     if (pig < 0 && S.pigOut >= 0) ui.msg = (S.pigOut ? NAMES[S.pigOut] + " hat" : "Du hast") + " Schweinchen: Karo Ass ist höchster Trumpf";
     if (S.phase === "done" && !S.booked) { S.booked = true; data.list.push({ k: S.type.k, t: S.type.t, a: S.res.solo, p: S.res.score }); }
@@ -564,13 +571,17 @@ const Doko = (() => {
   }
   async function go() {
     const my = ++run; ui.busy = false; render();
+    if (ui.shout) { await wait(SHOUT); if (my !== run) return; ui.shout = null; render(); }
     while (my === run && !document.hidden) {
       if (S.phase === "done") { if (dlg.open && dlg.dataset.k !== "res") render(); else result(); return; }
       if (S.phase === "play" && S.trick.length === 4) { await wait(1400); if (my !== run) return; commit({ k: "take" }); render(); if (ui.msg) { await wait(1400); if (my !== run) return; } continue; }
       const p = K.turn(S); if (p === 0) return;
       const t0 = performance.now(), as = await think(p, my); if (!as) return;
       await wait(Math.max(0, 600 - (performance.now() - t0))); if (my !== run) return;
-      for (const a of as) { commit(a); render(); if (ui.msg) { await wait(1300); if (my !== run) return; } }
+      const says = as.filter(a => a.k === "say");
+      for (const a of as) { commit(a);
+        if (a.k === "say") { if (a !== says[says.length - 1]) continue; ui.shout[1] = cap(says.map(x => sayText(S.re >> p & 1, x.lv)).join(", ")); ui.msg = NAMES[p] + " sagt: " + ui.shout[1]; }
+        render(); if (ui.msg) { await wait(ui.shout ? SHOUT : 1300); if (my !== run) return; } }
     }
   }
   async function tip() {
@@ -590,7 +601,7 @@ const Doko = (() => {
     return t.k === "hz" ? (t.p ? NAMES[t.p] + " hat" : "Du hast") + " eine Hochzeit" : "";
   }
   function callText() {
-    return [1, 0].map(s => S.calls[s].on ? PARTY[s] + (S.calls[s].lv ? " " + K.LEVELS[S.calls[s].lv] : "") : "").filter(Boolean).join(" · ");
+    return [1, 0].map(s => S.calls[s].on ? PARTY[s] + (S.calls[s].lv ? ", " + K.LEVELS[S.calls[s].lv] : "") : "").filter(Boolean).join(" · ");
   }
   function status() {
     let a = "", b = "", own = false;
@@ -600,7 +611,6 @@ const Doko = (() => {
       const mates = [1, 2, 3].filter(p => k[p] === k[0] && k[0] >= 0), alone = k[0] === 1 && !k.includes(-1) && !mates.length;
       b = k[0] < 0 ? "Partner noch offen" : t.k === "hz" && S.clar < 0 ? "Du bist Re, Partner noch offen" : "Du bist " + PARTY[k[0]] + (alone ? ", allein" : mates.length ? " mit " + und(mates.map(p => NAMES[p])) : "");
       if (K.turn(S) === 0) b = "Du bist dran · " + b.replace("Du bist ", ""); own = lone(k) === 0;
-      if (callText()) b += "<br>Angesagt: " + callText();
     }
     if (ui.msg) b = ui.msg; if (!storeOk) b = "Achtung: Der Browser speichert den Spielstand gerade nicht.";
     return `<div class="status ${own ? "solo" : ""}" aria-live="polite"><b>${a}</b><span class="${ui.msg || !storeOk ? "warn" : ""}">${b}</span></div>`;
@@ -638,8 +648,9 @@ const Doko = (() => {
       return `<div class="panel"><p class="q">Hast du einen Vorbehalt?</p>${hz ? "<p>Du hast beide Kreuz Damen. Bei „Gesund“ spielst du heimlich allein.</p>" : ""}
         <div class="row">${btn("opensolo", "Solo …")}${hz ? btn("hz", "Hochzeit", "main") : ""}${btn("ok", "Gesund", hz ? "" : "main")}</div></div>`;
     }
+    const shout = ui.shout ? `<div class="shout"><span>${ui.shout[0]}</span><b>${ui.shout[1]}</b></div>` : "";
     const w = S.trick.length ? K.trickWinner(S.trick, S.tt) : -1;
-    return `<div class="trick">${S.trick.map(x => card(x.c, "p" + x.p + (S.trick.length === 4 && x.p === w ? " win" : ""), NAMES[x.p] + ": ")).join("")}</div>`;
+    return shout + `<div class="trick">${S.trick.map(x => card(x.c, "p" + x.p + (S.trick.length === 4 && x.p === w ? " win" : ""), NAMES[x.p] + ": ")).join("")}</div>`;
   }
   const mayLook = () => S.phase === "play" && S.tricks.length > 0 && !S.trick.some(x => x.p === 0);
   // Alle Stufen, die du jetzt nacheinander ansagen darfst
@@ -652,7 +663,7 @@ const Doko = (() => {
     const mine = S.phase === "play" && K.turn(S) === 0, ok = mine ? K.playable(S, 0) : [], h = order(S.hands[0]), k = S.phase === "ask" ? [] : K.known(K.view(S, 0));
     const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null, say = S.phase === "play" ? mySays() : [];
     app.innerHTML = `<nav class="bar">${btn("list", "Punkte")}${btn("opt", "Optionen")}<a class="b" href="${HELP}" target="_blank" rel="noopener">Hilfe</a></nav>
-      <div class="foes">${foe(1, k)}${foe(2, k)}${foe(3, k)}</div><section class="table">${table()}</section>${status()}
+      <div class="foes">${foe(1, k)}${foe(2, k)}${foe(3, k)}</div><section class="table">${table()}</section>${S.phase === "ask" ? "" : btn("log", "Ansagen: " + (callText() || "keine"), "log" + (callText() ? " some" : ""))}${status()}
       <section class="hand ${h.length > 10 ? "twelve" : ""}" aria-label="Deine Karten">${h.map((c, i) => { const cls = mine ? (ok.includes(c) ? "ok" : "no") : "";
         return `<button class="card ${c < 12 ? "r" : ""} ${cls} ${ui.tip === c && h.indexOf(c) === i ? "tip" : ""}" data-a="c:${c}" aria-label="${cname(c)}${cls === "no" ? ", nicht spielbar" : ""}">${face(c)}</button>`; }).join("")}</section>
       <div class="bar">${S.phase === "done" ? btn("result", "Ergebnis", "main") : btn("last", "Letzter Stich", "", mayLook() ? "" : "disabled") + btn("say", say.length ? cap(sayText(S.re & 1, say[0])) : "Ansage", say.length ? "say" : "", say.length ? "" : "disabled") + btn("tip", "Tipp", "", K.turn(S) === 0 && !ui.busy ? "" : "disabled")}</div>`;
@@ -662,6 +673,12 @@ const Doko = (() => {
   function showLast() {
     const x = S.tricks[S.tricks.length - 1], pts = x.cards.reduce((s, y) => s + K.CP[y.c], 0);
     show(`<h2>Letzter Stich</h2><div class="cards">${x.cards.map(y => `<div>${card(y.c, y.p === x.w ? "win" : "")}${NAMES[y.p]}</div>`).join("")}</div><p>${x.w === 0 ? "Du hast" : NAMES[x.w] + " hat"} den Stich mit ${pts} Augen gemacht.</p>${btn("close", "Schließen", "main")}`, "last");
+  }
+  function showLog() {
+    const rows = [], row = (t, p, x) => rows.push(`<tr><td>${t}</td><td>${NAMES[p]}</td><td>${x}</td></tr>`);
+    for (let i = 1; i <= 4; i++) { const p = (S.dealer + i) & 3, w = S.ask[p].w; if (w !== "ok") row("Beginn", p, S.type.p === p ? gname({ k: S.type.k, t: S.type.t }) : p ? "Vorbehalt" : w === "solo" ? K.SOLOS[S.ask[0].t] : "Hochzeit"); }
+    for (const x of S.says) row(x.tr ? "Stich " + x.tr : "", x.p, cap(sayText(x.side, x.lv)));
+    show(`<h2>Ansagen in diesem Spiel</h2>${rows.length ? `<table class="says"><tbody>${rows.join("")}</tbody></table>` : "<p>Bisher keine.</p>"}${btn("close", "Schließen", "main")}`, "log");
   }
   // Während die Ansage offen ist, wartet das Spiel
   function showSay() {
@@ -706,7 +723,7 @@ const Doko = (() => {
     if (a === "list") showList(); else if (a === "opt") showOptions(); else if (a === "fresh") askRestart(); else if (a === "lv") { data.level = +x; save(); showOptions(); }
     else if (a === "restart") { run++; data.list = []; data.dealer = 3; dlg.dataset.k = ""; dlg.close(); start(); } else if (a === "last") { if (mayLook()) showLast(); }
     else if (a === "set") { data.rules[x] = y === "1"; save(); showOptions(); }
-    else if (a === "say") showSay();
+    else if (a === "say") showSay(); else if (a === "log") showLog();
     else if (a === "sayit") { const l = mySays().slice(0, +x + 1); dlg.dataset.k = ""; dlg.close(); if (l.length) human(...l.map(lv => ({ k: "say", p: 0, lv }))); else go(); }
     else if (a === "close") dlg.close(); else if (a === "result") result(); else if (a === "next") { if (S.phase !== "done") return; dlg.dataset.k = ""; dlg.close(); start(); }
     else if (!my) return; else if (a === "tip") tip();

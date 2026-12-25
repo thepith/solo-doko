@@ -28,6 +28,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .foes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .foe { background: var(--felt); border: 2px solid transparent; border-radius: 10px; padding: 5px 8px; min-width: 0; }
 .foe.on { border-color: var(--gold); }
+.foe.solo, .status.solo { background: var(--gold); color: var(--ink); } .foe.solo small, .status.solo span { color: var(--ink); font-weight: 600; } .foe.solo.on { border-color: #fff; }
+.status.solo { border-radius: 10px; padding: 4px 8px; }
 .foe b { font-size: 18px; }
 .foe small { display: block; color: var(--soft); font-size: 14px; white-space: nowrap; overflow: hidden; }
 .pill { display: inline-block; font-size: 14px; font-weight: 700; line-height: 1; padding: 3px 7px; border-radius: 6px; background: var(--cream); color: var(--ink); }
@@ -64,7 +66,7 @@ dialog::backdrop { background: rgba(5, 20, 16, .72); }
 dialog h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.2; } dialog h3 { margin: 14px 0 4px; font-size: 19px; } dialog p { margin: 0 0 10px; }
 dialog .b { width: 100%; border-color: #8a8577; margin-top: 6px; } dialog .b.main { border-color: var(--gold); }
 dialog .b[aria-pressed=true] { background: var(--felt); color: var(--cream); border-color: var(--felt); }
-dialog .row { display: flex; gap: 8px; margin-bottom: 8px; }
+dialog .chips .b { margin: 0; } dialog .row { display: flex; gap: 8px; margin-bottom: 8px; } dialog .note { font-size: 15px; margin-top: 6px; }
 dialog .cards { display: flex; justify-content: space-between; gap: 6px; margin: 0 0 12px; --w: min(19vw, 84px); } dialog .cards div { text-align: center; font-size: 15px; }
 dialog .card { box-shadow: 0 0 0 1px #b9b29d; } dialog .win { box-shadow: 0 0 0 4px #c98a12; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
@@ -374,7 +376,8 @@ const Doko = (() => {
 
   /* ---------- Kartenwahl und Ansagen ---------- */
   const P = { vsSolo: 0.95, wait: 0.88, call: 0.72, lvl: 0.78, solo: 2, soloP: 0.76, hz: 1, foe: 0.5, frd: 1, fit: [0.005, 0.02, 0.06, 0.15, 0.45, 1] };
-  function cardSearch(v) {
+  // cap: nach so vielen Verteilungen steht die Karte fest, über Ansagen wird immer gründlich nachgedacht
+  function cardSearch(v, cap) {
     const me = v.me, k = known(v), tt = v.type.k === "solo" ? v.type.t : 0, hz = v.type.k === "hz", normal = v.type.k === "normal";
     const all = [...v.tricks, { cards: v.trick, w: -1 }], n = v.trick.length, lead = n ? v.trick[0].c : -1, L = cards(legal(mask(v.hand), lead, tt));
     const played = [[], [], [], []], forb = [0, 0, 0, 0], must = [[], [], [], []], full = v.nine ? 12 : 10;
@@ -391,7 +394,7 @@ const Doko = (() => {
     if (v.pigs && v.type.k !== "solo") for (let q = 0; q < 4; q++) if (q !== me && played[q].includes(FUX)) {
       if (v.pigOut === q) { if (left.includes(FUX)) must[q].push(FUX); } else forb[q] |= bit(FUX);
     }
-    const open = normal && k.includes(-1), out = L.map(() => []), wts = [], ut = L.map(() => 0); let wsum = 0;
+    let quick = -1; const open = normal && k.includes(-1), out = L.map(() => []), wts = [], ut = L.map(() => 0); let wsum = 0;
     let w = -1, wp = -1, tp = 0, fx0 = 0; for (const y of v.trick) { tp += CP[y.c]; if (y.c === FUX) fx0 |= bit(y.p); if (w < 0 || beats(y.c, w, tt)) { w = y.c; wp = y.p; } }
     const side = k[me], call = side < 0 ? -1 : nextCall(v, side, v.hand.length), lone = L.length === 1;
     const exact = v.hand.length <= 3 ? 1 : 0;
@@ -438,7 +441,7 @@ const Doko = (() => {
         else { rollout(p, nn, ld, nw, no, t2, f2); u = worth() * (RE >> me & 1 ? 1 : -1); out[i].push([RP, RT, KT, SP, alone(), RE >> me & 1]); }
         ut[i] += q * u;
       }
-      wts.push(q); wsum += q; return false;
+      wts.push(q); wsum += q; if (wts.length === cap) { quick = L[pick(i => ut[i] / wsum)]; return call < 0; } return false;
     }
     const mean = (i, c) => { let s = 0; out[i].forEach((o, j) => { s += wts[j] * ((o[5] ? 1 : -1) * (value(o[0], o[1], o[2], o[3], o[4], c[1].on ? 1 : 0, c[1].lv, c[0].on ? 1 : 0, c[0].lv) + SLOPE * (o[0] - 120))); }); return s / wsum; };
     function pick(f) { let b = 0, bs = -1e9; for (let i = 0; i < L.length; i++) { const s = f(i) - 1e-3 * CP[L[i]] - 1e-3 * POW[tt * 24 + L[i]]; if (s > bs) { bs = s; b = i; } } return b; }
@@ -453,7 +456,7 @@ const Doko = (() => {
         if (prob < th || mean(b2, c2) <= mean(b, c) + 0.1) break;
         says.push(l); c[side].on = c2[side].on; c[side].lv = c2[side].lv; c[side].late = c2[side].late; b = b2; info = prob;
       }
-      return { c: L[b], says, prob: info };
+      return { c: quick < 0 ? L[b] : quick, says, prob: info };
     }
     const made = (o, s, c) => { const x = s ? o[0] : 240 - o[0], l = c[s].lv, ot = s ? o[2] : o[1]; if (l) return l === 4 ? ot === 0 : x >= 121 + 30 * l;
       const e = c[1 - s].lv; if (e) return e === 4 ? (s ? o[1] : o[2]) > 0 : x >= 120 - 30 * e; return x >= 121; };
@@ -490,8 +493,9 @@ const Doko = (() => {
     }
     return { step, best, n: () => rounds };
   }
-  const MAXN = { ask: 150, card: 400 };
-  function search(v) { const kind = v.phase === "ask" ? "ask" : "card", s = kind === "ask" ? askSearch(v) : cardSearch(v); return { kind, max: MAXN[kind], step: s.step, best: s.best, n: s.n }; }
+  // Schwierigkeit 0-2: wie viele Kartenverteilungen für die Kartenwahl durchdacht werden
+  const MAXN = { ask: 150, card: 400 }, CAPS = [1, 8, 400];
+  function search(v, level = 2) { const kind = v.phase === "ask" ? "ask" : "card", s = kind === "ask" ? askSearch(v) : cardSearch(v, CAPS[level]); return { kind, max: MAXN[kind], step: s.step, best: s.best, n: s.n }; }
   // Aus dem Rechenergebnis werden Spielzüge
   const toActions = (p, kind, r) => kind === "ask" ? [Object.assign({ k: "ask" }, r)] : [...r.says.map(lv => ({ k: "say", p, lv })), { k: "card", c: r.c }];
   return { PTS, SOLOS, LEVELS, GRP, POW, CP, KD, FUX, H10, KB, deck, count, newGame, turn, act, playable, trickWinner, canCall, need, score, view, known, search, toActions, next,
@@ -517,7 +521,8 @@ const Doko = (() => {
   const cap = t => t[0].toUpperCase() + t.slice(1);
   const und = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1];
 
-  /* ---------- Speichern: nur ergänzen, nie löschen ---------- */
+  /* ---------- Speichern: nur ergänzen. Gelöscht wird nur bei „Partie neu starten“ ---------- */
+  const LEVELS = ["Leicht", "Mittel", "Schwer"], level = () => [0, 1, 2].includes(data.level) ? data.level : 2;
   let data = { v: 1, dealer: 3, rules: { nine: true, pigs: false }, list: [], game: null }, storeOk = true;
   function load() {
     let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { storeOk = false; }
@@ -550,7 +555,7 @@ const Doko = (() => {
   function human(...as) { try { as.forEach(commit); } catch (e) { return; } go(); }
   // Rechnet in kleinen Stücken, damit die Bedienung flüssig bleibt
   async function think(p, my) {
-    const s = K.search(K.view(S, p)), t0 = performance.now(); let end = false;
+    const s = K.search(K.view(S, p), p ? level() : 2), t0 = performance.now(); let end = false;
     while (!end && s.n() < s.max && performance.now() - t0 < 550) {
       const t1 = performance.now(); do end = s.step(); while (!end && s.n() < s.max && performance.now() - t1 < 14);
       await wait(0); if (my !== run) return null;
@@ -560,7 +565,7 @@ const Doko = (() => {
   async function go() {
     const my = ++run; ui.busy = false; render();
     while (my === run && !document.hidden) {
-      if (S.phase === "done") { result(); return; }
+      if (S.phase === "done") { if (dlg.open && dlg.dataset.k !== "res") render(); else result(); return; }
       if (S.phase === "play" && S.trick.length === 4) { await wait(1400); if (my !== run) return; commit({ k: "take" }); render(); if (ui.msg) { await wait(1400); if (my !== run) return; } continue; }
       const p = K.turn(S); if (p === 0) return;
       const t0 = performance.now(), as = await think(p, my); if (!as) return;
@@ -588,17 +593,17 @@ const Doko = (() => {
     return [1, 0].map(s => S.calls[s].on ? PARTY[s] + (S.calls[s].lv ? " " + K.LEVELS[S.calls[s].lv] : "") : "").filter(Boolean).join(" · ");
   }
   function status() {
-    let a = "", b = "";
+    let a = "", b = "", own = false;
     if (S.phase === "ask") { a = "Vorbehalt"; b = "Geber: " + NAMES[S.dealer] + (S.ask[0] ? " · du: " + (S.ask[0].w === "ok" ? "gesund" : "Vorbehalt") : ""); }
     else {
-      const k = K.known(K.view(S, 0)), t = S.type; a = t.k === "solo" ? K.SOLOS[t.t] : t.k === "hz" ? "Hochzeit" : "Normalspiel";
+      const k = K.known(K.view(S, 0)), t = S.type; a = t.k === "solo" ? (t.p ? NAMES[t.p] + " spielt " : "Du spielst ") + K.SOLOS[t.t] : t.k === "hz" ? "Hochzeit" : "Normalspiel";
       const mates = [1, 2, 3].filter(p => k[p] === k[0] && k[0] >= 0), alone = k[0] === 1 && !k.includes(-1) && !mates.length;
       b = k[0] < 0 ? "Partner noch offen" : t.k === "hz" && S.clar < 0 ? "Du bist Re, Partner noch offen" : "Du bist " + PARTY[k[0]] + (alone ? ", allein" : mates.length ? " mit " + und(mates.map(p => NAMES[p])) : "");
+      if (K.turn(S) === 0) b = "Du bist dran · " + b.replace("Du bist ", ""); own = lone(k) === 0;
       if (callText()) b += "<br>Angesagt: " + callText();
-      if (K.turn(S) === 0) a += " – du bist dran";
     }
     if (ui.msg) b = ui.msg; if (!storeOk) b = "Achtung: Der Browser speichert den Spielstand gerade nicht.";
-    return `<div class="status" aria-live="polite"><b>${a}</b><span class="${ui.msg || !storeOk ? "warn" : ""}">${b}</span></div>`;
+    return `<div class="status ${own ? "solo" : ""}" aria-live="polite"><b>${a}</b><span class="${ui.msg || !storeOk ? "warn" : ""}">${b}</span></div>`;
   }
   // Trumpfart, wie du sie kennst
   function myTT() {
@@ -612,11 +617,14 @@ const Doko = (() => {
 
   /* ---------- Anzeige ---------- */
   const btn = (act, label, cls = "", extra = "") => `<button class="b ${cls}" data-a="${act}" ${extra}>${label}</button>`;
+  // Wer allein gegen drei spielt, sobald du es weißt, sonst -1
+  const lone = k => k.includes(-1) || k.filter(x => x === 1).length !== 1 ? -1 : k.indexOf(1);
   function foe(p, k) {
-    const on = K.turn(S) === p; let info;
+    const on = K.turn(S) === p, solo = S.phase !== "ask" && lone(k) === p; let info;
     if (S.phase === "ask") info = S.ask[p] ? (S.ask[p].w === "ok" ? "gesund" : "Vorbehalt") : on ? "überlegt" : "wartet";
+    else if (solo) info = S.type.k === "solo" ? K.SOLOS[S.type.t] : "spielt allein";
     else info = k[p] < 0 ? "Partei offen" : `<span class="pill ${k[p] ? "re" : ""}">${PARTY[k[p]]}</span>`;
-    return `<div class="foe ${on ? "on" : ""}"><b>${NAMES[p]}</b><small>${info}</small></div>`;
+    return `<div class="foe ${on ? "on" : ""} ${solo ? "solo" : ""}"><b>${NAMES[p]}</b><small>${info}</small></div>`;
   }
   function table() {
     if (S.phase === "ask") {
@@ -643,7 +651,7 @@ const Doko = (() => {
   function render() {
     const mine = S.phase === "play" && K.turn(S) === 0, ok = mine ? K.playable(S, 0) : [], h = order(S.hands[0]), k = S.phase === "ask" ? [] : K.known(K.view(S, 0));
     const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null, say = S.phase === "play" ? mySays() : [];
-    app.innerHTML = `<nav class="bar">${btn("list", "Punkte")}${btn("rules", "Hausregeln")}<a class="b" href="${HELP}" target="_blank" rel="noopener">Hilfe</a></nav>
+    app.innerHTML = `<nav class="bar">${btn("list", "Punkte")}${btn("opt", "Optionen")}<a class="b" href="${HELP}" target="_blank" rel="noopener">Hilfe</a></nav>
       <div class="foes">${foe(1, k)}${foe(2, k)}${foe(3, k)}</div><section class="table">${table()}</section>${status()}
       <section class="hand ${h.length > 10 ? "twelve" : ""}" aria-label="Deine Karten">${h.map((c, i) => { const cls = mine ? (ok.includes(c) ? "ok" : "no") : "";
         return `<button class="card ${c < 12 ? "r" : ""} ${cls} ${ui.tip === c && h.indexOf(c) === i ? "tip" : ""}" data-a="c:${c}" aria-label="${cname(c)}${cls === "no" ? ", nicht spielbar" : ""}">${face(c)}</button>`; }).join("")}</section>
@@ -661,10 +669,17 @@ const Doko = (() => {
     const what = i => l.slice(0, i + 1).map(x => sayText(side, x)).join(", ");
     show(`<h2>Was sagst du an?</h2><p>${l[0] === 0 ? "Re und Kontra bringen den Gewinnern 2 Punkte mehr, jede weitere Stufe 1 Punkt. " : "Jede Stufe bringt den Gewinnern 1 Punkt mehr. "}${l.length > 1 || l[0] ? "Schafft deine Partei die Stufe nicht, gewinnt sie nicht." : ""}</p>${l.map((x, i) => btn("sayit:" + i, what(i), i ? "" : "main")).join("")}${btn("close", "Zurück")}`, "say");
   }
-  function showRules() {
+  function showOptions() {
     const r = data.rules, two = (key, no, yes) => `<div class="row">${btn("set:" + key + ":1", yes, "", `aria-pressed="${!!r[key]}"`)}${btn("set:" + key + ":0", no, "", `aria-pressed="${!r[key]}"`)}</div>`;
-    show(`<h2>Hausregeln</h2><h3>Neunen</h3><p>Mit Neunen hat jeder 12 Karten, ohne 10.</p>${two("nine", "Ohne", "Mit")}<h3>Schweinchen</h3><p>Wer beide Karo Asse hat, besitzt die zwei höchsten Trümpfe. Gilt nicht im Solo.</p>${two("pigs", "Aus", "An")}
-      <p>${S.phase === "done" || (S.nine === r.nine && S.pigs === r.pigs) ? "Änderungen gelten ab dem nächsten Spiel." : "<b>Gilt ab dem nächsten Spiel. Das laufende bleibt, wie es ist.</b>"}</p>${btn("close", "Schließen", "main")}`, "rules");
+    const top = dlg.open && dlg.dataset.k === "opt" ? dlg.scrollTop : 0, later = S.phase !== "done" && (S.nine !== r.nine || S.pigs !== r.pigs);
+    show(`<h2>Optionen</h2><h3>Schwierigkeit</h3><div class="chips three">${LEVELS.map((x, i) => btn("lv:" + i, x, "", `aria-pressed="${level() === i}"`)).join("")}</div><p class="note">Gilt ab dem nächsten Zug der Mitspieler.</p>
+      <h3>Neunen</h3><p>Mit Neunen hat jeder 12 Karten, ohne 10.</p>${two("nine", "Ohne", "Mit")}<h3>Schweinchen</h3><p>Wer beide Karo Asse hat, besitzt die zwei höchsten Trümpfe. Gilt nicht im Solo.</p>${two("pigs", "Aus", "An")}
+      <p class="note">${later ? "<b>Neunen und Schweinchen gelten ab dem nächsten Spiel. Das laufende bleibt, wie es ist.</b>" : "Neunen und Schweinchen gelten ab dem nächsten Spiel."}</p>
+      <h3>Alles auf Anfang</h3>${btn("fresh", "Partie neu starten")}${btn("close", "Schließen", "main")}`, "opt"); dlg.scrollTop = top;
+  }
+  function askRestart() {
+    const n = data.list.length;
+    show(`<h2>Partie neu starten?</h2><p>Die Punkteliste${n ? ` mit ${n} ${n === 1 ? "Spiel" : "Spielen"}` : ""} und das laufende Spiel werden gelöscht. Das lässt sich nicht rückgängig machen.</p>${btn("restart", "Ja, neu starten")}${btn("opt", "Abbrechen", "main")}`, "fresh");
   }
   function showList() {
     const sum = [0, 0, 0, 0], rows = data.list.map((e, i) => `<tr><td>${i + 1}</td><td>${gname(e)}</td>${ALL.map(p => { sum[p] += e.p[p]; return `<td class="${e.p[p] < 0 ? "minus" : ""}">${signed(e.p[p])}</td>`; }).join("")}</tr>`).reverse();
@@ -682,14 +697,15 @@ const Doko = (() => {
     show(`<h2>${r.win < 0 ? "Niemand gewinnt" : r.win === me ? "Du gewinnst" : "Du verlierst"}: <span class="${n < 0 ? "minus" : ""}">${signed(n)}</span></h2><p>${gname({ k: S.type.k, t: S.type.t, a: r.solo })}</p><p>${why}</p>${note}
       <table class="calc"><tbody>${lines}<tr class="sum"><td>Zusammen für ${PARTY[me]}</td><td class="${r.val * sg < 0 ? "minus" : ""}">${signed(r.val * sg)}</td></tr></tbody></table>
       ${r.solo ? `<p>Wer allein spielt, zählt dreifach: ${NAMES[one]} ${signed(r.score[one])}.</p>` : ""}
-      <table class="four"><tbody><tr>${NAMES.map(x => `<th>${x}</th>`).join("")}</tr><tr>${r.score.map(x => `<td class="${x < 0 ? "minus" : ""}">${signed(x)}</td>`).join("")}</tr></tbody></table>${btn("next", "Nächstes Spiel", "main")}${btn("list", "Punkteliste")}${btn("rules", "Hausregeln")}`, "res");
+      <table class="four"><tbody><tr>${NAMES.map(x => `<th>${x}</th>`).join("")}</tr><tr>${r.score.map(x => `<td class="${x < 0 ? "minus" : ""}">${signed(x)}</td>`).join("")}</tr></tbody></table>${btn("next", "Nächstes Spiel", "main")}${btn("list", "Punkteliste")}${btn("opt", "Optionen")}`, "res");
   }
 
   /* ---------- Bedienung ---------- */
   function onTap(e) {
     const el = e.target.closest("[data-a]"); if (!el || el.disabled) return; const [a, x, y] = el.dataset.a.split(":"), my = K.turn(S) === 0;
-    if (a === "list") showList(); else if (a === "rules") showRules(); else if (a === "last") { if (mayLook()) showLast(); }
-    else if (a === "set") { data.rules[x] = y === "1"; save(); showRules(); }
+    if (a === "list") showList(); else if (a === "opt") showOptions(); else if (a === "fresh") askRestart(); else if (a === "lv") { data.level = +x; save(); showOptions(); }
+    else if (a === "restart") { run++; data.list = []; data.dealer = 3; dlg.dataset.k = ""; dlg.close(); start(); } else if (a === "last") { if (mayLook()) showLast(); }
+    else if (a === "set") { data.rules[x] = y === "1"; save(); showOptions(); }
     else if (a === "say") showSay();
     else if (a === "sayit") { const l = mySays().slice(0, +x + 1); dlg.dataset.k = ""; dlg.close(); if (l.length) human(...l.map(lv => ({ k: "say", p: 0, lv }))); else go(); }
     else if (a === "close") dlg.close(); else if (a === "result") result(); else if (a === "next") { if (S.phase !== "done") return; dlg.dataset.k = ""; dlg.close(); start(); }
@@ -701,7 +717,7 @@ const Doko = (() => {
       if (K.playable(S, 0).includes(c)) human({ k: "card", c }); else { const g = K.GRP[myTT() * 24 + S.trick[0].c]; ui.msg = "Du musst " + (g === 4 ? "Trumpf" : SUITS[g]) + " bedienen."; render(); } }
   }
   app.addEventListener("click", onTap); dlg.addEventListener("click", onTap);
-  dlg.addEventListener("close", () => { const k = dlg.dataset.k; if (k === "say") go(); else if (S.phase === "done" && (k === "list" || k === "rules")) result(); });
+  dlg.addEventListener("close", () => { const k = dlg.dataset.k; if (k === "say") go(); else if (S.phase === "done" && k && k !== "res") result(); });
   function resume() {
     S = data.game; clearUi(); if (dlg.open) { dlg.dataset.k = ""; dlg.close(); }
     try { if (!S) throw 0; render(); go(); } catch (e) { start(); }

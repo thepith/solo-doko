@@ -24,7 +24,10 @@ Du kannst auch einfach im Browser spielen. Entscheide dich am besten für einen 
 - **Letzter Stich:** Du kannst ihn ansehen, solange du im laufenden Stich noch keine Karte gespielt hast.
 - **Tipp:** Schlägt dir einen Zug vor, auch beim Vorbehalt und bei Ansagen. Der Tipp kennt nur, was du auch weißt, und kann falsch liegen.
 - **Punkte:** Zeigt alle Spiele, das neueste oben.
-- **Hausregeln:** Stellt Neunen und Schweinchen ein. Eine Änderung gilt ab dem nächsten Spiel.
+- **Wer allein spielt:** ist gelb hinterlegt, sobald du es wissen kannst. Spielst du selbst allein, ist deine Zeile gelb.
+- **Optionen, Schwierigkeit:** Leicht, Mittel oder Schwer. Gilt ab dem nächsten Zug der Mitspieler.
+- **Optionen, Neunen und Schweinchen:** Eine Änderung gilt ab dem nächsten Spiel.
+- **Optionen, Partie neu starten:** Löscht nach einer Rückfrage die Punkteliste und das laufende Spiel. Schwierigkeit und Hausregeln bleiben.
 
 Du kannst die App jederzeit schließen. Das Spiel geht an derselben Stelle weiter.
 
@@ -126,3 +129,5 @@ Die Gewinner bekommen die Punkte als Plus, die Verlierer als Minus. Wer allein s
 ## Computerspieler
 
 Anna, Ben und Clara kennen nur ihre eigenen Karten und das, was am Tisch zu sehen und zu hören ist. Wer ihr Partner ist, wissen sie erst, wenn es erkennbar ist. Bis dahin schließen sie es aus dem Spielverlauf. Sie stellen sich viele mögliche Kartenverteilungen vor, spielen sie durch und wählen den Zug, der im Schnitt am besten abschneidet.
+
+Die Schwierigkeit bestimmt, wie viele Verteilungen sie bei der Kartenwahl durchdenken: je weniger, desto mehr Fehler. Vorbehalt und Ansagen überlegen sie immer gründlich. Schummeln tun sie auf keiner Stufe, und der Tipp rechnet immer mit voller Stärke.

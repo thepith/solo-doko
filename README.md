@@ -24,11 +24,12 @@ Du kannst auch einfach im Browser spielen. Entscheide dich am besten für einen 
 - **Ansagen-Log:** Die Zeile unter dem Tisch zeigt, was gerade gilt. Tippe darauf, um alle Ansagen des laufenden Spiels zu sehen, mit Name und Stich.
 - **Parteien:** „Re“ oder „Kontra“ steht bei einem Mitspieler, sobald du es am Tisch wissen kannst.
 - **Letzter Stich:** Du kannst ihn ansehen, solange du im laufenden Stich noch keine Karte gespielt hast.
+- **Alle Stiche:** Nach dem Spiel zeigt der Knopf im Ergebnis jeden Stich mit Karten, Gewinner und Augen. Das geht, bis du das nächste Spiel startest.
 - **Tipp:** Schlägt dir einen Zug vor, auch beim Vorbehalt und bei Ansagen. Der Tipp kennt nur, was du auch weißt, und kann falsch liegen.
 - **Punkte:** Zeigt alle Spiele, das neueste oben.
 - **Wer allein spielt:** ist gelb hinterlegt, sobald du es wissen kannst. Spielst du selbst allein, ist deine Zeile gelb.
 - **Optionen, Schwierigkeit:** Leicht, Mittel oder Schwer. Gilt ab dem nächsten Zug der Mitspieler.
-- **Optionen, Aussehen:** „Kühe“ zeigt deine Mitspielerinnen als Ölporträts, „Einfach“ nur Name und Partei. Gilt sofort.
+- **Optionen, Aussehen:** „Kühe“ zeigt eine gemalte Stube, in der deine Mitspielerinnen am Tisch sitzen. „Einfach“ zeigt nur Name und Partei auf schlichtem Grund. Gilt sofort.
 - **Optionen, Neunen und Schweinchen:** Eine Änderung gilt ab dem nächsten Spiel.
 - **Optionen, Partie neu starten:** Löscht nach einer Rückfrage die Punkteliste und das laufende Spiel. Schwierigkeit, Aussehen und Hausregeln bleiben.
 
@@ -137,7 +138,7 @@ Die Schwierigkeit bestimmt, wie viele Verteilungen sie bei der Kartenwahl durchd
 
 ## Bilder
 
-Die Porträts und das Icon sind Montagen im Geist von C. M. Coolidges pokerspielenden Hunden. Die Kühe stammen aus alten, gemeinfreien Ölgemälden, gefunden bei Wikimedia Commons. Stube, Tisch, Lampe und Karten sind neu gemalt, bei Berta ist das Halfter entfernt.
+Die Stube und das Icon sind Montagen im Geist von C. M. Coolidges pokerspielenden Hunden. Die Köpfe der Kühe stammen aus alten, gemeinfreien Ölgemälden, gefunden bei Wikimedia Commons. Körper, Stühle, Stube, Tisch und Karten sind am Computer neu gemalt, bei Berta ist das Halfter entfernt.
 
 - **Alma und das Icon:** [The Head of a Cow](https://commons.wikimedia.org/wiki/File:Aelbert_Cuyp_(1620-1691)_(style_of)_-_The_Head_of_a_Cow_-_402_-_Glasgow_Museums_Resource_Centre.jpg), Art des Aelbert Cuyp, Glasgow Museums
 - **Berta:** [Head of a cow. Study](https://commons.wikimedia.org/wiki/File:Carlo_Dalgas_-_Head_of_a_cow._Study._-_Google_Art_Project.jpg), Carlo Dalgas
